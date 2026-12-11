@@ -1,5 +1,11 @@
 # HHMSPHARMA
 
+<!-- visual:start -->
+<p align="center">
+  <img src="assets/readme/card.svg" alt="HHMSPHARMA — Combined Offline LAN Hospital Management + Pharmacy Management System" width="100%">
+</p>
+<!-- visual:end -->
+
 **Offline LAN Hospital Management & Pharmacy Billing System for Windows clinics, nursing homes, and medical stores.**
 
 [![Build and Release](https://github.com/drsamonline/HHMSPHARMA/actions/workflows/release.yml/badge.svg)](https://github.com/drsamonline/HHMSPHARMA/actions/workflows/release.yml)
