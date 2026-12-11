@@ -1,0 +1,19 @@
+# Virtual environments & Python caches
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*$py.class
+
+# Build artifacts & archives
+build/
+dist/
+*.zip
+*.log
+
+# Local SQLite databases & runtime data
+*.db
+*.db-shm
+*.db-wal
+data/
+archives/
