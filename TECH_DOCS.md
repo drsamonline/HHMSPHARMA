@@ -8,7 +8,7 @@
   - `live_db/audit.db`: Separate append-only audit log (`audit_log`) with `BEFORE UPDATE` and `BEFORE DELETE` SQLite triggers (`RAISE(ABORT, ...)`), zero cascading delete paths.
 - **LAN Client (`client/`):** Python 3.11 + Tkinter pure UI client communicating strictly over LAN HTTP (`httpx`). Contains zero `sqlite3` imports.
 
-## 2. API Contracts (Slice 0 – Slice 7)
+## 2. API Contracts (Slice 0 – Slice 8B)
 | Endpoint | Method | Auth | Purpose |
 | :--- | :---: | :--- | :--- |
 | `/api/v1/handshake` | `POST` | Public | Client sends `{"client_version"}`; server returns `min_supported`, `server_version`, `compatible`, `server_time_local`. |

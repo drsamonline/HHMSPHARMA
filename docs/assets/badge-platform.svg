@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="214" height="22" role="img" aria-label="platform: Windows LAN (.exe)">
+  <title>platform: Windows LAN (.exe)</title>
+  <clipPath id="r"><rect width="214" height="22" rx="4" fill="#fff"/></clipPath>
+  <g clip-path="url(#r)">
+    <rect width="72" height="22" fill="#1f2933"/>
+    <rect x="72" width="142" height="22" fill="#4338ca"/>
+    <rect width="214" height="22" fill="url(#g)" opacity="0.12"/>
+  </g>
+  <defs>
+    <linearGradient id="g" x2="0" y2="100%">
+      <stop offset="0" stop-color="#fff" stop-opacity=".7"/>
+      <stop offset="1" stop-opacity=".1"/>
+    </linearGradient>
+  </defs>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11" font-weight="600">
+    <text x="36.0" y="15">platform</text>
+    <text x="143.0" y="15">Windows LAN (.exe)</text>
+  </g>
+</svg>

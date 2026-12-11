@@ -17,7 +17,7 @@ printing work that V1 did not take on.
 
 | # | Item | Why it matters | Current state | Starting point |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | **Patient sales returns / credit notes** | A patient cannot return medicine. Stock and the debtor ledger cannot be corrected except by deleting the invoice. | **Done in Slice 8 / 8A / 8B, not yet signed off.** Return entry, returnable guard, stock re-credit, `SALES RETURN` posting, linked `PAYMENT`/`JOURNAL` refund voucher, credit-note print layout and returns shown in the patient bill report are in place. See `SALES_RETURNS_STATE.md`. | `server/sales_db.py` (`save_sales_return`, `get_invoice_returnable_lines`), modelled on `server/purchase_db.py`. |
+| 1 | **Patient sales returns / credit notes** | A patient cannot return medicine. Stock and the debtor ledger cannot be corrected except by deleting the invoice. | **Done in Slice 8 / 8A / 8B, not yet signed off.** Return entry, returnable guard, stock re-credit, `SALES RETURN` posting, linked `PAYMENT`/`JOURNAL` refund voucher, credit-note print layout and returns shown in the patient bill report are in place. See `docs/notes/SALES_RETURNS_STATE.md`. | `server/sales_db.py` (`save_sales_return`, `get_invoice_returnable_lines`), modelled on `server/purchase_db.py`. |
 | 2 | **Statutory GST returns** (GSTR-1, GSTR-2A, GSTR-3B, VAT 201A/B/C) | A GST pharmacy must file monthly. V1 gives a GST summary report only. | `gst_summary` report gives sales vs purchase CGST/SGST totals in a date range. | `server/report_db.py` — add filing-shape builders on the same tables (`sales`, `salesdt`, `purchasedt`). Needs an approved output format first. |
 | 3 | **Native print layouts** (invoice, cash memo, label, barcode) | V1 prints through the browser (HTML to the default printer). Exact PowerBuilder layouts, `pblab100.ini` label sizes and the `Free 3 of 9 Extended` barcode font are not reproduced. | Client writes an HTML file and opens it. | `client/reports_ui.py` print path plus the documented field order in `PHARMACY_FUNCTIONAL_SPEC.md`. |
 | 4 | **Payroll statutory forms** (PF / ESI challan and return formats) | Payroll runs and payslips exist; the filing forms do not. | `payroll_pf_summary` report only. | `server/payroll_db.py` and the `Payroll` report group. |
@@ -42,7 +42,7 @@ These are known and accepted, not scheduled:
 
 ## 4. How to take an item from here
 
-1. Write a short state note in the shape of `SLICE7_STATE.md`: scope, delivered
+1. Write a short state note in the shape of `docs/notes/SLICE7_STATE.md`: scope, delivered
    files, tests, risks.
 2. Add the API rows to `TECH_DOCS.md` and a `CHANGELOG.md` entry.
 3. Add a slice smoke test in `tests/` and run it with

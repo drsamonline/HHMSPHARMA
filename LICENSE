@@ -1,0 +1,58 @@
+Proprietary Software Licence Agreement — LicenseRef-Proprietary (All rights reserved; non-commercial evaluation allowed, commercial hospital/pharmacy deployment requires written licence from Dr. Sohil Momin).
+
+# HHMSPHARMA (Combined Hospital & Pharmacy Management System)
+## Proprietary Software Licence Agreement (EULA)
+
+Version 1.0 — effective 2026-12-11
+
+Copyright (c) 2026 Dr. Sohil Momin, India ("Licensor"). All rights reserved.
+
+`HHMSPHARMA`, its source code, Windows executables (`hms-pharmacy-server.exe`, `hms-pharmacy-client.exe`), documentation, user interface, and SQLite database schemas in this repository are the exclusive property of the Licensor and are protected under the Copyright Act, 1957 (as amended), the Information Technology Act, 2000 (as amended), and applicable international copyright treaties.
+
+**READ BEFORE INSTALLING OR USING THIS SOFTWARE.** This is not an open-source or free-software licence.
+
+## 1. Definitions
+
+1.1 "Software" means HHMSPHARMA in any form — source code, executables, PyInstaller specs, documentation, UI screens, and database schemas, and any derivative work.
+1.2 "Personal / Evaluation Use" means non-commercial local testing, evaluation, or academic review by a single natural person on devices they own or control.
+1.3 "Commercial / Clinical Use" means any deployment in or for a clinic, hospital, medical store, pharmacy, firm, or institution, or any use intended for commercial or clinical operations.
+
+## 2. Grant
+
+2.1 Subject to this Agreement, the Licensor grants you a non-exclusive, non-transferable, revocable licence to install and run the Software strictly for Personal / Evaluation Use.
+2.2 Commercial / Clinical Use requires a separate written licence from the Licensor. Contact: `sohilmomin2000@gmail.com`.
+2.3 No other rights are granted by implication, estoppel, or otherwise.
+
+## 3. Restrictions
+
+You must not:
+(a) redistribute, sublicense, sell, rent, or lend the Software without written permission;
+(b) remove or alter any copyright, attribution, or proprietary notice (including the first-launch creator notice);
+(c) host or offer the Software as a third-party SaaS/hosted service;
+(d) use the Software to process personal or health data in breach of the Digital Personal Data Protection Act, 2023 or the Information Technology Act, 2000.
+
+## 4. Third-Party Components
+
+The Software bundles third-party open-source packages listed in `LICENSES.md` and `NOTICE`, each governed by its own licence. Where a third-party licence conflicts with this Agreement, that licence prevails for that component.
+
+## 5. Data Responsibility
+
+How the Software stores and handles data is described in `PRIVACY.md`, which forms part of this Agreement. The Software runs strictly on the deploying facility's own local Server PC and LAN; the deploying hospital or pharmacy is the sole Data Fiduciary, and the Licensor never receives, hosts, or accesses any patient or financial data.
+
+## 6. Warranty Disclaimer
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. THE LICENSOR DOES NOT WARRANT THAT OPERATION WILL BE UNINTERRUPTED OR ERROR-FREE, OR THAT THE SOFTWARE ALONE SATISFIES CLINICAL OR STATUTORY COMPLIANCE REQUIREMENTS.
+
+## 7. Limitation of Liability
+
+To the maximum extent permitted by law, the Licensor is not liable for indirect, incidental, special, or consequential damages, or for loss of data, profits, or business. Aggregate liability is limited to the licence fee paid to the Licensor in the preceding 12 months (or ₹0 for unpaid evaluation). Nothing limits liability for death or personal injury caused by negligence, for fraud, or for liability that Indian law does not permit to be excluded.
+
+## 8. Term and Termination
+
+This Agreement runs until terminated and terminates automatically if you breach it. On termination you must stop using the Software and destroy all copies. Clauses 3, 6, 7, and 9 survive.
+
+## 9. Governing Law
+
+This Agreement is governed by the laws of India.
+
+Licensor: Dr. Sohil Momin (`sohilmomin2000@gmail.com`)

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="22" role="img" aria-label="tests: 43 passing">
+  <title>tests: 43 passing</title>
+  <clipPath id="r"><rect width="140" height="22" rx="4" fill="#fff"/></clipPath>
+  <g clip-path="url(#r)">
+    <rect width="52" height="22" fill="#1f2933"/>
+    <rect x="52" width="88" height="22" fill="#15803d"/>
+    <rect width="140" height="22" fill="url(#g)" opacity="0.12"/>
+  </g>
+  <defs>
+    <linearGradient id="g" x2="0" y2="100%">
+      <stop offset="0" stop-color="#fff" stop-opacity=".7"/>
+      <stop offset="1" stop-opacity=".1"/>
+    </linearGradient>
+  </defs>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11" font-weight="600">
+    <text x="26.0" y="15">tests</text>
+    <text x="96.0" y="15">43 passing</text>
+  </g>
+</svg>

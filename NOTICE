@@ -1,0 +1,23 @@
+# Third-Party Notices & Attributions (`NOTICE`)
+
+- **Version:** 1.0
+- **Effective:** 2026-12-11
+
+`HHMSPHARMA` incorporates third-party open-source Python packages at runtime and during packaging. All runtime dependencies were audited for zero GPL/AGPL exposure; the complete package-by-package inventory with versions and licences is maintained in `LICENSES.md`.
+
+## Summary of Bundled Runtime Components
+
+- **Web & API Framework:** `fastapi` (MIT), `starlette` (BSD-3-Clause), `uvicorn` (BSD-3-Clause), `anyio` (MIT), `h11` (MIT)
+- **Validation & Security:** `pydantic` (MIT), `pydantic_core` (MIT), `PyJWT` (MIT), `annotated-types` (MIT), `annotated-doc` (MIT), `typing-inspection` (MIT)
+- **HTTP Client & Networking:** `httpx` (BSD-3-Clause), `httpcore` (BSD-3-Clause), `idna` (BSD-3-Clause), `certifi` (MPL-2.0)
+- **CLI & Utilities:** `click` (BSD-3-Clause), `colorama` (BSD), `typing_extensions` (PSF-2.0), `opentelemetry-api` (Apache-2.0; no external exporter configured)
+- **Python Runtime:** CPython `3.11` stdlib (`sqlite3`, `tkinter`, `hashlib`, `socket` — PSF-2.0)
+
+## Build & Packaging Tooling
+
+- **PyInstaller** (`hms-pharmacy-server.spec`, `hms-pharmacy-client.spec`): distributed under GPLv2-or-later with the **PyInstaller Bootloader Exception**, which explicitly permits using PyInstaller to bundle and distribute proprietary/commercial standalone executables without placing the bundled application under the GPL.
+- **Test Runner:** `pytest` (MIT) and supporting test dependencies (not bundled in the runtime executables).
+
+## Reporting an Attribution Issue
+
+If any third-party component or notice requires correction or update, contact `sohilmomin2000@gmail.com`.
