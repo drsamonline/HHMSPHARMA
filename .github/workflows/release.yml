@@ -1,0 +1,108 @@
+name: Build and Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv and Python 3.11
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.11"
+
+      - name: Install locked dependencies
+        run: uv sync --locked
+
+      - name: Run full test suite
+        run: uv run pytest tests -q
+
+      - name: Build server and client executables
+        shell: pwsh
+        run: |
+          uv run pyinstaller --noconfirm hms-pharmacy-server.spec
+          uv run pyinstaller --noconfirm hms-pharmacy-client.spec
+
+      - name: Smoke-test packaged executables
+        shell: pwsh
+        run: |
+          $env:GUI_TEST_MODE = "1"
+          & .\dist\hms-pharmacy-client.exe
+          if ($LASTEXITCODE -ne 0) {
+            throw "Client smoke test failed with exit code $LASTEXITCODE"
+          }
+
+          $smokeDir = Join-Path $env:RUNNER_TEMP "hms_smoke_data"
+          New-Item -ItemType Directory -Force -Path $smokeDir | Out-Null
+          $proc = Start-Process -FilePath ".\dist\hms-pharmacy-server.exe" `
+            -ArgumentList "--data-dir", $smokeDir, "--host", "127.0.0.1", "--port", "18765" `
+            -PassThru
+          try {
+            $ready = $false
+            for ($i = 0; $i -lt 30; $i++) {
+              Start-Sleep -Seconds 1
+              try {
+                $status = Invoke-RestMethod -Uri "http://127.0.0.1:18765/api/v1/setup/status" -TimeoutSec 2
+                $handshake = Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:18765/api/v1/handshake" `
+                  -ContentType "application/json" -Body '{"client_version":"1.0.0"}' -TimeoutSec 2
+                if ($handshake.compatible -eq $true) {
+                  $ready = $true
+                  break
+                }
+              } catch {
+                if ($proc.HasExited) {
+                  throw "Server exited prematurely with code $($proc.ExitCode)"
+                }
+              }
+            }
+            if (-not $ready) {
+              throw "Server failed smoke check within 30s"
+            }
+          } finally {
+            if (-not $proc.HasExited) {
+              Stop-Process -Id $proc.Id -Force
+            }
+          }
+
+      - name: Prepare release bundle
+        shell: pwsh
+        run: |
+          $shortSha = "${{ github.sha }}".Substring(0, 7)
+          $tag = "v1.0.0-b${{ github.run_number }}-$shortSha"
+          "RELEASE_TAG=$tag" >> $env:GITHUB_ENV
+
+          $stage = Join-Path $env:RUNNER_TEMP "release_stage"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item ".\dist\hms-pharmacy-server.exe" $stage
+          Copy-Item ".\dist\hms-pharmacy-client.exe" $stage
+          Copy-Item ".\ADMIN_MANUAL.md", ".\TECH_DOCS.md", ".\CHANGELOG.md", ".\LICENSES.md", ".\upgrade_and_rollback.ps1" $stage
+          Compress-Archive -Path "$stage\*" -DestinationPath ".\dist\HHMSPHARMA-$tag-win64.zip" -Force
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $tag = $env:RELEASE_TAG
+          gh release create $tag `
+            ".\dist\HHMSPHARMA-$tag-win64.zip" `
+            ".\dist\hms-pharmacy-server.exe" `
+            ".\dist\hms-pharmacy-client.exe" `
+            --target "${{ github.sha }}" `
+            --title "HHMSPHARMA $tag" `
+            --generate-notes
