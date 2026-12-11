@@ -42,9 +42,9 @@ jobs:
         shell: pwsh
         run: |
           $env:GUI_TEST_MODE = "1"
-          & .\dist\hms-pharmacy-client.exe
-          if ($LASTEXITCODE -ne 0) {
-            throw "Client smoke test failed with exit code $LASTEXITCODE"
+          $clientProc = Start-Process -FilePath ".\dist\hms-pharmacy-client.exe" -Wait -PassThru
+          if ($clientProc.ExitCode -ne 0) {
+            throw "Client smoke test failed with exit code $($clientProc.ExitCode)"
           }
 
           $smokeDir = Join-Path $env:RUNNER_TEMP "hms_smoke_data"
