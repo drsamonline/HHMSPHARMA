@@ -71,7 +71,7 @@ keeps no database of its own.
 ```
 
 - **Codebase:** 61 Python files across `server/`, `client/`, `shared/` and `tests/` (about 26,900 lines)
-- **Automated tests:** 56 passing tests across 14 suites (`tests/test_slice0` through `tests/test_slice9`)
+- **Automated tests:** 57 passing tests across 14 suites (`tests/test_slice0` through `tests/test_slice9`)
 - **Runtime licence posture:** zero GPL or AGPL runtime dependencies ([LICENSES.md](LICENSES.md))
 - **LAN concurrency:** designed for up to 25 active workstations, with a 50-workstation ceiling in `config.json`
 - **Network footprint:** 100% offline LAN — no cloud calls, no telemetry, no SMS or SMTP dependency
@@ -108,7 +108,7 @@ Needs Python `3.11` and [`uv`](https://docs.astral.sh/uv/).
 # Install locked dependencies
 uv sync --locked
 
-# Run the whole suite (56 tests across 14 slices)
+# Run the whole suite (57 tests across 14 slices)
 uv run pytest tests -q
 
 # Start server and client from source

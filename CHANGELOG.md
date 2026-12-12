@@ -14,7 +14,7 @@
 - **Response headers.** Every response now carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` and `Cache-Control: no-store`.
 
 ### Tests
-- `tests/test_slice9_licensing.py` adds 14 tests: machine-code stability and grouping, a key issued for this machine, a key for another machine refused, an edited payload failing the signature, an expired key refused, malformed keys refused, the trial clock at day 0 / 29 / 30 / 90, status before and after activation, a key surviving a server restart, a bad key rejected with a reason, an expired trial blocking writes and still allowing activation, status requiring a login, the security headers, and the login throttle.
+- `tests/test_slice9_licensing.py` adds 14 tests (57 in the suite): machine-code stability and grouping, a key issued for this machine, a key for another machine refused, an edited payload failing the signature, an expired key refused, malformed keys refused, the trial clock at day 0 / 29 / 30 / 90, status before and after activation, a key surviving a server restart, a bad key rejected with a reason, an expired trial blocking writes and still allowing activation, status requiring a login, the security headers, and the login throttle.
 
 ### Docs
 - New `LICENSING.md`; `README.md` rewritten around the evaluation, activation and support; `SECURITY.md` gains the licence and throttle sections; `LICENSES.md` records `cryptography`.
