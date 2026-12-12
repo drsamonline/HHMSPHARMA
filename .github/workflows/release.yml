@@ -73,6 +73,23 @@ jobs:
             if (-not $ready) {
               throw "Server failed smoke check within 30s"
             }
+
+            # Licence path: proves the frozen server can load `cryptography`, read the
+            # machine code and answer the status route. A packaging problem here would
+            # otherwise only surface when a customer tries to activate.
+            Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:18765/api/v1/setup/initialize" `
+              -ContentType "application/json" -TimeoutSec 10 -Body (@{
+                hospital_name = "Smoke Hospital"; pharmacy_name = "Smoke Pharmacy"
+                fromdate = "01/04/2026"; todate = "31/03/2027"
+                admin_username = "smokeadmin"; admin_password = "Passw0rd1" } | ConvertTo-Json)
+            $login = Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:18765/api/v1/auth/login" `
+              -ContentType "application/json" -TimeoutSec 10 `
+              -Body (@{ username = "smokeadmin"; password = "Passw0rd1" } | ConvertTo-Json)
+            $licence = Invoke-RestMethod -Uri "http://127.0.0.1:18765/api/v1/licence/status" `
+              -Headers @{ Authorization = "Bearer $($login.access_token)" } -TimeoutSec 10
+            if ($licence.mode -ne "trial") { throw "expected a trial licence, got $($licence.mode)" }
+            if (-not $licence.machine_code) { throw "licence status returned no machine code" }
+            Write-Host "licence ok: $($licence.mode), code $($licence.machine_code)" 
           } finally {
             if (-not $proc.HasExited) {
               Stop-Process -Id $proc.Id -Force
