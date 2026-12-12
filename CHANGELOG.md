@@ -1,5 +1,24 @@
 # Changelog (`CHANGELOG.md`)
 
+## `[1.0.0-slice9]` — 2026-12-12 (Slice 9: offline licence keys, machine binding and two security fixes)
+
+### Implemented
+- **Offline licence keys.** A key is `HHMS1.<base64url payload>.<base64url signature>`, signed with ECDSA P-256 over a JSON payload of licensee, machine code, tier, seats and an optional expiry. `shared/licence.py` verifies it against a public key built into the software, so a key cannot be edited and cannot be moved to another machine. Nothing contacts a server: there is no activation endpoint to reach and no account.
+- **Machine binding.** The activation code is a 20-character hash (five groups of four) of the Windows `MachineGuid` and the volume serial number of the system drive, falling back to host name and network node id off Windows. The code is shown in the app so the customer can read it out; the customer never types it into the key, the server checks it.
+- **Trial clock.** A fresh installation runs 30 days of full use from its first start. After that the server answers writes with `402` and a readable message while reads, prints, reports and backups keep working, so a clinic is never locked out of its own records.
+- **Activation window.** **Admin → Licence…** shows the state, this computer's activation code with a Copy button, and a field for the key. Only a System Administrator can activate; everyone else can read the status. A reminder appears at login and then every ten minutes while the copy is unlicensed.
+- **Routes.** `GET /api/v1/licence/status` and `POST /api/v1/licence/activate`, the second audited as `LICENCE_ACTIVATED` with licensee, tier and expiry.
+
+### Security
+- **Wrong-password throttle.** Five failed logins for one username from one computer inside fifteen minutes and that pair gets `429` with the wait time, audited as `LOGIN_THROTTLED`. The counter is in memory, so a server restart does not lock a clinic out.
+- **Response headers.** Every response now carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` and `Cache-Control: no-store`.
+
+### Tests
+- `tests/test_slice9_licensing.py` adds 14 tests: machine-code stability and grouping, a key issued for this machine, a key for another machine refused, an edited payload failing the signature, an expired key refused, malformed keys refused, the trial clock at day 0 / 29 / 30 / 90, status before and after activation, a key surviving a server restart, a bad key rejected with a reason, an expired trial blocking writes and still allowing activation, status requiring a login, the security headers, and the login throttle.
+
+### Docs
+- New `LICENSING.md`; `README.md` rewritten around the evaluation, activation and support; `SECURITY.md` gains the licence and throttle sections; `LICENSES.md` records `cryptography`.
+
 ## `[1.0.0-slice8c]` — 2026-12-09 (Fix: first-run setup rejected a short password with a raw error)
 
 ### Fixed

@@ -161,6 +161,15 @@ class HmsPharmacyApiClient:
         return self._request("GET", "/api/v1/admin/backups")
 
     # ------------------------------------------------------------------
+    # Licence: state of this installation, and activation of a key
+    # ------------------------------------------------------------------
+    def licence_status(self) -> Dict[str, Any]:
+        return self._request("GET", "/api/v1/licence/status")
+
+    def activate_licence(self, key: str) -> Dict[str, Any]:
+        return self._request("POST", "/api/v1/licence/activate", {"key": key})
+
+    # ------------------------------------------------------------------
     # Slice 1: Organization, Settings, Fiscal Year & Master Catalogs
     # ------------------------------------------------------------------
     def get_company_settings(self) -> Dict[str, Any]:

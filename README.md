@@ -6,7 +6,7 @@
 </p>
 <!-- visual:end -->
 
-**Offline LAN Hospital Management & Pharmacy Billing System for Windows clinics, nursing homes, and medical stores.**
+**Offline LAN hospital management and pharmacy billing for Windows clinics, nursing homes and medical stores.**
 
 [![Build and Release](https://github.com/drsamonline/HHMSPHARMA/actions/workflows/release.yml/badge.svg)](https://github.com/drsamonline/HHMSPHARMA/actions/workflows/release.yml)
 [![Latest Release](https://img.shields.io/github/v/release/drsamonline/HHMSPHARMA?label=release&color=1b6ca8)](https://github.com/drsamonline/HHMSPHARMA/releases/latest)
@@ -17,113 +17,162 @@
 ![Platform](docs/assets/badge-platform.svg)
 ![License](docs/assets/badge-license.svg)
 
-One Server PC runs FastAPI + SQLite WAL (`hms-pharmacy-server.exe`) on your local NTFS drive while clinic, reception, lab, nursing, pharmacy, and accounts desks connect over LAN using a pure-UI desktop client (`hms-pharmacy-client.exe`) that holds zero local databases.
+One server PC runs FastAPI and SQLite in WAL mode (`hms-pharmacy-server.exe`) on a
+local NTFS drive. The clinic, reception, lab, nursing, pharmacy and accounts desks
+connect to it over the LAN with a desktop client (`hms-pharmacy-client.exe`) that
+keeps no database of its own.
 
-[**Landing Page**](https://drsamonline.github.io/HHMSPHARMA/) · [**Download Latest Release (.exe / .zip)**](https://github.com/drsamonline/HHMSPHARMA/releases/latest) · [**Admin Manual**](ADMIN_MANUAL.md) · [**Technical Docs**](TECH_DOCS.md) · [**Changelog**](CHANGELOG.md)
+[**Landing page**](https://drsamonline.github.io/HHMSPHARMA/) · [**Download**](https://github.com/drsamonline/HHMSPHARMA/releases/latest) · [**Admin manual**](ADMIN_MANUAL.md) · [**Technical docs**](TECH_DOCS.md) · [**Licensing**](LICENSING.md) · [**Changelog**](CHANGELOG.md)
 
-> **Clinical & Statutory Notice:** `HHMSPHARMA` is a clinical administration, dispensing, and accounting record system. It does not diagnose, prescribe, or replace qualified medical, pharmacy, or Chartered Accountant judgement. See [DISCLAIMER.md](DISCLAIMER.md).
+> **Clinical and statutory notice.** HHMSPHARMA is clinical administration,
+> dispensing and accounting software. It does not diagnose, prescribe or replace
+> the judgement of a qualified physician, pharmacist or Chartered Accountant. See
+> [DISCLAIMER.md](DISCLAIMER.md).
 
 ---
 
 ## Screenshots
 
-### Unified RBAC Workspace & Front Desk
-| Unified HMS + Pharmacy Workspace | OPD Registration & Front Desk |
+### Unified RBAC workspace and front desk
+| Unified HMS + Pharmacy workspace | OPD registration and front desk |
 | :---: | :---: |
 | ![Unified RBAC Workspace](docs/assets/app-workspace.png) | ![OPD Registration & Front Desk](docs/assets/app-frontdesk.png) |
 
-### Pharmacy Dispensary & Double-Entry Accounts
-| Pharmacy Dispensary & GST Billing | Pharmacy Accounting & Ledger Balances |
+### Pharmacy dispensary and double-entry accounts
+| Pharmacy dispensary and GST billing | Pharmacy accounting and ledger balances |
 | :---: | :---: |
 | ![Pharmacy Dispensary & GST Billing](docs/assets/app-pharmacy.png) | ![Pharmacy Accounting & Ledger Balances](docs/assets/app-accounts.png) |
 
 ---
 
-## What It Covers
+## What it covers
 
-| Area | Implemented Capabilities | Key Modules |
+| Area | What is implemented | Where |
 | :--- | :--- | :--- |
-| **Front Desk & Bed Management** | Appointments with doctor schedule validation, OPD registration (`New`/`Old`/`Emergency`, auto case numbers, token call & live display), Primary Investigation, IPD admission with room lock, room transfers | `server/frontdesk_db.py`, `client/frontdesk_ui.py` |
-| **Clinical, Nursing, OT & Diagnostics** | OPD consultation & prescriptions with medicine generic-conflict/allergy alerts, nursing vitals & IPD medicine indents, IPD daily treatments & diagnoses, OT scheduling (up to 3 ops/admission), discharge summaries & certificates, Pathology Lab & Radiology | `server/clinical_db.py`, `client/clinical_ui.py` |
-| **Pharmacy Stock, Sales & Returns** | Opening stock & adjustments, FIFO batch balances (`purrt` hidden from Cashiers), `PATIENT_GST` / `PATIENT_NONGST` / `RETAIL_GST` invoices pulled from OPD Rx or IPD indents, patient sales returns / credit notes with over-return guard, invoice freeze & linked `PAYMENT`/`JOURNAL` refund vouchers | `server/sales_db.py`, `client/sales_ui.py`, `client/purchase_ui.py` |
-| **Purchasing & Supplier Returns** | Purchase Orders & PO Due Register, GRN purchase entry with scheme qty, batch creation & GST math, Purchase Returns / Debit Notes | `server/purchase_db.py`, `client/purchase_ui.py` |
-| **Hospital Billing & Insurance/TPA** | OPD cash memos, IPD bills with deposit & insurance/TPA split, OPD/IPD deposits & refund receipts, insurance receivables & cumulative settlement | `server/billing_db.py`, `client/billing_ui.py` |
-| **Accounting, Reports & Payroll** | Balanced `JOURNAL` / `PAYMENT` / `RECEIPT` / `CONTRA` vouchers with one-click contra reversal, Ledger Balances with `B/F Movement`, Trial Balance, Day Book, Cash/Bank Book, P&L, Balance Sheet, CSV export & A4 HTML print, Staff Payroll (designations, employees, muster, salary run, payslips) & Internal Store Inventory | `server/accounts_db.py`, `server/report_db.py`, `server/payroll_db.py`, `server/inventory_db.py` |
-| **Security, Backups & Audit** | First-run setup wizard (zero hardcoded credentials), salted `scrypt` passwords, HS256 JWT (30m idle timeout, 25 concurrent LAN sessions), 10 RBAC roles + per-user CRUD flags, daily + on-demand SQLite online backup & restore SHA-256 verification, append-only `audit.db` (triggers block `UPDATE`/`DELETE`, rotates at `500 MB`) | `server/security.py`, `server/backup_service.py`, `server/audit_db.py` |
+| **Front desk and beds** | Appointments with doctor schedule validation, OPD registration (`New`/`Old`/`Emergency`, auto case numbers, token call and live display), primary investigation, IPD admission with room lock, room transfers | `server/frontdesk_db.py`, `client/frontdesk_ui.py` |
+| **Clinical, nursing, OT, diagnostics** | OPD consultation and prescriptions with generic-conflict and allergy alerts, nursing vitals and IPD medicine indents, IPD daily treatments and diagnoses, OT scheduling (up to 3 operations per admission), discharge summaries and certificates, pathology and radiology | `server/clinical_db.py`, `client/clinical_ui.py` |
+| **Pharmacy stock, sales, returns** | Opening stock and adjustments, FIFO batch balances (one margin column stays hidden from cashiers), `PATIENT_GST` / `PATIENT_NONGST` / `RETAIL_GST` invoices pulled from the OPD prescription or IPD indent, patient sales returns and credit notes with an over-return guard, invoice freeze with linked `PAYMENT` / `JOURNAL` refund vouchers | `server/sales_db.py`, `client/sales_ui.py`, `client/purchase_ui.py` |
+| **Purchasing and supplier returns** | Purchase orders and the PO due register, GRN purchase entry with scheme quantity, batch creation and GST arithmetic, purchase returns and debit notes | `server/purchase_db.py`, `client/purchase_ui.py` |
+| **Hospital billing, insurance, TPA** | OPD cash memos, IPD bills with deposit and insurance/TPA split, OPD and IPD deposits with refund receipts, insurance receivables and cumulative settlement | `server/billing_db.py`, `client/billing_ui.py` |
+| **Accounts, reports, payroll** | Balanced `JOURNAL` / `PAYMENT` / `RECEIPT` / `CONTRA` vouchers with one-click contra reversal, ledger balances with `B/F Movement`, trial balance, day book, cash and bank book, P&L, balance sheet, CSV export and A4 HTML print, staff payroll (designations, employees, muster, salary run, payslips) and internal store inventory | `server/accounts_db.py`, `server/report_db.py`, `server/payroll_db.py`, `server/inventory_db.py` |
+| **Security, backup, audit, licence** | First-run setup wizard with no hardcoded credentials, salted `scrypt` passwords, HS256 JWT with a 30-minute idle timeout and 25 concurrent LAN sessions, 10 RBAC roles plus per-user CRUD flags, wrong-password throttle, daily and on-demand SQLite online backup with SHA-256 verification, append-only `audit.db` whose triggers block `UPDATE` and `DELETE` and which rotates at `500 MB`, and offline licence keys bound to one machine | `server/security.py`, `server/licence_store.py`, `server/backup_service.py`, `server/audit_db.py` |
 
 ---
 
-## Architecture & Verified Numbers
+## Architecture and verified numbers
 
 ```
   [Client PC 1..25: hms-pharmacy-client.exe]  ──┐
   [Client PC N:     Tkinter UI, zero sqlite3] ──┼── LAN HTTP :8765 + UDP mDNS :5354 ──► [Server PC: hms-pharmacy-server.exe]
                                                                                              ├── live_db/hms_pharmacy.db (SQLite WAL)
                                                                                              ├── live_db/audit.db (append-only WAL)
+                                                                                             ├── licence.json (activation, trial clock)
                                                                                              └── backups/db_backups/ (SHA-256 verified)
 ```
 
-- **Codebase:** 61 Python files across `server/`, `client/`, `shared/`, and `tests/` (`26,972` lines of Python)
-- **Automated Tests:** `43` passing tests across 13 slice suites (`tests/test_slice0` through `tests/test_slice8`)
-- **Runtime Licence Posture:** Zero GPL/AGPL runtime dependencies ([LICENSES.md](LICENSES.md))
-- **LAN Concurrency:** Designed for up to `25` active concurrent workstations (`50` max configurable ceiling in `config.json`)
-- **Network Footprint:** 100% offline LAN — zero cloud calls, zero external telemetry, zero SMS/SMTP dependencies
+- **Codebase:** 61 Python files across `server/`, `client/`, `shared/` and `tests/` (about 26,900 lines)
+- **Automated tests:** 56 passing tests across 14 suites (`tests/test_slice0` through `tests/test_slice9`)
+- **Runtime licence posture:** zero GPL or AGPL runtime dependencies ([LICENSES.md](LICENSES.md))
+- **LAN concurrency:** designed for up to 25 active workstations, with a 50-workstation ceiling in `config.json`
+- **Network footprint:** 100% offline LAN — no cloud calls, no telemetry, no SMS or SMTP dependency
 
 ---
 
-## Quick Start
+## Quick start
 
-### Option A — Windows Executables (Recommended for Clinics & Pharmacies)
+### Option A — Windows executables (recommended for clinics and pharmacies)
 
-Download **`HHMSPHARMA-<tag>-win64.zip`** (or individual `hms-pharmacy-server.exe` and `hms-pharmacy-client.exe`) from the [**Latest GitHub Release**](https://github.com/drsamonline/HHMSPHARMA/releases/latest).
+Download `HHMSPHARMA-<tag>-win64.zip`, or the two executables on their own, from the
+[latest release](https://github.com/drsamonline/HHMSPHARMA/releases/latest).
 
-1. **On the Server PC** (local NTFS drive only):
+1. **On the server PC** (local NTFS drive only):
+
    ```powershell
    .\hms-pharmacy-server.exe --data-dir C:\HMS_Pharmacy_Data --host 0.0.0.0 --port 8765
    ```
-2. **On each Workstation PC** (no Python or database driver needed):
-   - Run `hms-pharmacy-client.exe` (discovers the server automatically via UDP `224.0.0.251:5354`, or enter `http://<SERVER_LAN_IP>:8765`).
-   - Complete the **First-Run Setup Wizard** to set your hospital name, pharmacy name, fiscal year (`dd/MM/yyyy`), and System Administrator password.
 
-See [ADMIN_MANUAL.md](ADMIN_MANUAL.md) for firewall ports, user RBAC setup, backups, and operations.
+2. **On each workstation** (no Python, no database driver):
 
-### Option B — Run or Build From Source
+   - Run `hms-pharmacy-client.exe`. It finds the server over UDP `224.0.0.251:5354`, or you can type `http://<SERVER_LAN_IP>:8765`.
+   - Finish the first-run setup wizard: hospital name, pharmacy name, fiscal year (`dd/MM/yyyy`) and the System Administrator password.
 
-Requires Python `3.11` and [`uv`](https://docs.astral.sh/uv/):
+3. **Activate the licence** when you have a key: log in as System Administrator, open **Admin → Licence…**, copy the activation code, send it to Dr. Momin, paste the key back. Until then the copy runs a 30-day evaluation. Details in [LICENSING.md](LICENSING.md).
+
+Firewall ports, RBAC setup, backups and day-to-day operations are in [ADMIN_MANUAL.md](ADMIN_MANUAL.md).
+
+### Option B — Run or build from source
+
+Needs Python `3.11` and [`uv`](https://docs.astral.sh/uv/).
 
 ```powershell
 # Install locked dependencies
 uv sync --locked
 
-# Run all 43 automated tests across 13 slices
+# Run the whole suite (56 tests across 14 slices)
 uv run pytest tests -q
 
 # Start server and client from source
 uv run python -m server.run_server --data-dir .\server_data --host 127.0.0.1 --port 8765
 uv run python -m client.run_client --server http://127.0.0.1:8765
 
-# Build standalone Windows executables
+# Build the standalone Windows executables
 uv run pyinstaller --noconfirm hms-pharmacy-server.spec
 uv run pyinstaller --noconfirm hms-pharmacy-client.spec
 ```
 
-Every commit pushed to `main` automatically runs `pytest tests -q`, builds `hms-pharmacy-server.exe` and `hms-pharmacy-client.exe`, smoke-tests both executables, and publishes a new GitHub Release via [`.github/workflows/release.yml`](.github/workflows/release.yml).
+Every commit to `main` runs `pytest tests -q`, builds both executables, smoke-tests
+them and publishes a release, through
+[`.github/workflows/release.yml`](.github/workflows/release.yml).
 
 ---
 
-## Documentation & Legal
+## Licensing
+
+HHMSPHARMA is licensed software. A new installation runs a 30-day evaluation with
+every module enabled; after that the server becomes read-only until a key is
+entered, and your records stay readable and printable throughout.
+
+A key is one line of text, signed, bound to one machine and checked offline — no
+activation server, no account, no phone home. [LICENSING.md](LICENSING.md) covers
+the evaluation, the activation code, re-issuing a key for a new server PC and what
+to send when you want one.
+
+---
+
+## Documentation
 
 | Document | Purpose |
 | :--- | :--- |
-| [ADMIN_MANUAL.md](ADMIN_MANUAL.md) | Server/client install, concurrency limits, backups, and module operations |
-| [TECH_DOCS.md](TECH_DOCS.md) | Architecture, full REST API contract table, upgrade & rollback steps |
-| [CHANGELOG.md](CHANGELOG.md) | Version history from Slice 0 through `1.0.0-slice8c` |
+| [ADMIN_MANUAL.md](ADMIN_MANUAL.md) | Server and client install, concurrency limits, backups, module operations |
+| [LICENSING.md](LICENSING.md) | Evaluation, activation, machine binding, re-issue |
+| [TECH_DOCS.md](TECH_DOCS.md) | Architecture, the REST API contract table, upgrade and rollback steps |
+| [CHANGELOG.md](CHANGELOG.md) | Version history from Slice 0 through `1.0.0-slice9` |
 | [V2_BACKLOG.md](V2_BACKLOG.md) | Deferred V2 roadmap and accepted V1 scope boundaries |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Development environment, tests, and PR rules |
-| [LICENSE](LICENSE) | Proprietary EULA (`LicenseRef-Proprietary`) by Dr. Sohil Momin |
-| [PRIVACY.md](PRIVACY.md) | Local-only storage inventory and Indian DPDP Act / SPDI Rules context |
-| [SECURITY.md](SECURITY.md) | Auth, RBAC, audit triggers, hardening, and vulnerability reporting |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Development environment, tests, PR rules |
+| [PRIVACY.md](PRIVACY.md) | Local-only storage inventory, Indian DPDP Act and SPDI Rules context |
+| [SECURITY.md](SECURITY.md) | Auth, RBAC, audit triggers, licence checks, hardening, reporting |
 | [DISCLAIMER.md](DISCLAIMER.md) | Clinical decision-support and statutory GST/accounting disclaimer |
-| [TERMS.md](TERMS.md) | Terms of Use for evaluation and licensed clinic deployments |
-| [NOTICE](NOTICE) & [LICENSES.md](LICENSES.md) | Third-party dependency notices and zero-GPL/AGPL audit |
-| [docs/notes/](docs/notes/) | Historical slice completion notes (Slices 6A–8) |
+| [TERMS.md](TERMS.md) | Terms of use for evaluation and licensed deployments |
+| [LICENSE](LICENSE) | Proprietary EULA (`LicenseRef-Proprietary`) |
+| [NOTICE](NOTICE) · [LICENSES.md](LICENSES.md) | Third-party notices and the zero-GPL/AGPL audit |
+| [docs/notes/](docs/notes/) | Historical slice completion notes |
+
+---
+
+## Support
+
+Free to evaluate, and the documentation stays open. If the software earned its
+keep in your clinic, or you want to fund the next module:
+
+| | |
+| :--- | :--- |
+| UPI (India) | `drsohilboi@ybl` — payee Dr. Sohil Momin, any amount |
+| GitHub Sponsors | [github.com/sponsors/drsamonline](https://github.com/sponsors/drsamonline) |
+| Ko-fi | [ko-fi.com/matneo](https://ko-fi.com/matneo) |
+| PayPal | [paypal.me/drsohilmomin](https://paypal.me/drsohilmomin?locale.x=en_GB&country.x=IN) |
+| Books | [Amazon author store](https://www.amazon.com/stores/author/B08ZT331LY/allbooks) |
+| Licence key | [sohilmomin2000@gmail.com](mailto:sohilmomin2000@gmail.com) — send the activation code from **Admin → Licence…** |
+| Everything else | [drsamonline.github.io](https://drsamonline.github.io/) |
+
+Support funds development. It is separate from licensing: a licence key is issued
+per hospital and per machine, and no sponsor tier unlocks modules.

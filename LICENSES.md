@@ -25,6 +25,9 @@
 | `opentelemetry-api` | 1.45.2 | Apache-2.0 | Compatible (not configured to export externally) |
 | `typing-inspection` | 0.4.5 | MIT | Compatible |
 | `typing_extensions` | 4.16.0 | PSF-2.0 | Compatible |
+| `cryptography` | 46.0.7 | Apache-2.0 / BSD-3-Clause | Compatible (licence-key signature verification) |
+| `cffi` | 2.1.1 | MIT | Compatible (pulled in by `cryptography`) |
+| `pycparser` | 3.12 | BSD-3-Clause | Compatible (pulled in by `cffi`) |
 | Python stdlib (`sqlite3`, `tkinter`, `hashlib`, `socket`) | 3.11.18 | PSF-2.0 | Compatible |
 
 ## Build & Test Dependencies Only (Not Redistributed as Runtime Code)

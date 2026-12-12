@@ -90,7 +90,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item ".\dist\hms-pharmacy-server.exe" $stage
           Copy-Item ".\dist\hms-pharmacy-client.exe" $stage
-          Copy-Item ".\ADMIN_MANUAL.md", ".\TECH_DOCS.md", ".\CHANGELOG.md", ".\LICENSES.md", ".\upgrade_and_rollback.ps1" $stage
+          Copy-Item ".\ADMIN_MANUAL.md", ".\LICENSING.md", ".\TECH_DOCS.md", ".\CHANGELOG.md", ".\LICENSES.md", ".\upgrade_and_rollback.ps1" $stage
           Compress-Archive -Path "$stage\*" -DestinationPath ".\dist\HHMSPHARMA-$tag-win64.zip" -Force
 
       - name: Publish GitHub Release

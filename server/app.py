@@ -2,12 +2,13 @@
 
 import secrets
 from contextlib import asynccontextmanager
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import jwt
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from server.accounts_db import AccountsDatabase
@@ -23,6 +24,8 @@ from server.frontdesk_db import FrontDeskDatabase
 from server.frontdesk_routes import build_frontdesk_router
 from server.inventory_db import InventoryDatabase
 from server.inventory_routes import build_inventory_router
+from server.licence_routes import ActivateRequest, build_licence_router
+from server.licence_store import LicenceStore
 from server.main_db import MainDatabase
 from server.masters_db import MastersDatabase
 from server.masters_routes import build_masters_router
@@ -138,12 +141,68 @@ def create_app(base_dir: Path | None = None, enable_scheduler: bool = True) -> F
 
     app = FastAPI(title="HMS + Pharmacy Combined Server", version=APP_VERSION, lifespan=lifespan)
     app.state.server_state = state
+    app.state.licence_store = LicenceStore(Path(cfg_path).parent)
+
+    # Paths that must keep working on an expired evaluation, or the clinic could
+    # never enter the key that un-expires it.
+    LICENCE_EXEMPT_PREFIXES = (
+        "/api/v1/licence/",
+        "/api/v1/auth/login",
+        "/api/v1/auth/logout",
+        "/api/v1/auth/me",
+        "/api/v1/handshake",
+        "/api/v1/setup/",
+        "/docs",
+        "/openapi.json",
+    )
+    SECURITY_HEADERS = {
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "no-referrer",
+        "Cache-Control": "no-store",
+    }
+
+    @app.middleware("http")
+    async def licence_gate_and_headers(request: Request, call_next):
+        """Stop writes on an expired evaluation and add the usual hardening headers."""
+        path = request.url.path
+        if request.method not in ("GET", "HEAD", "OPTIONS") and not path.startswith(LICENCE_EXEMPT_PREFIXES):
+            if app.state.licence_store.is_read_only():
+                return JSONResponse(
+                    status_code=status.HTTP_402_PAYMENT_REQUIRED,
+                    content={
+                        "detail": (
+                            "This copy is in read-only mode because the 30-day evaluation has ended. "
+                            "Ask your System Administrator to enter a licence key under Admin > Licence."
+                        )
+                    },
+                )
+        response = await call_next(request)
+        for header, value in SECURITY_HEADERS.items():
+            response.headers.setdefault(header, value)
+        return response
 
     def get_state() -> ServerState:
         return app.state.server_state
 
     def get_client_ip(request: Request) -> str:
         return request.client.host if request.client else "unknown"
+
+    # Wrong-password throttle: five misses for one user from one computer in
+    # fifteen minutes and that pair waits. In memory on purpose: one server
+    # process, and a restart should not lock a clinic out.
+    LOGIN_WINDOW = timedelta(minutes=15)
+    LOGIN_MAX_FAILURES = 5
+    login_failures: Dict[tuple, List[datetime]] = {}
+
+    def _recent_failures(throttle_key: tuple) -> List[datetime]:
+        now = datetime.now()
+        recent = [t for t in login_failures.get(throttle_key, []) if now - t < LOGIN_WINDOW]
+        if recent:
+            login_failures[throttle_key] = recent
+        else:
+            login_failures.pop(throttle_key, None)
+        return recent
 
     def require_auth(
         request: Request,
@@ -248,8 +307,29 @@ def create_app(base_dir: Path | None = None, enable_scheduler: bool = True) -> F
         if not st.main_db.is_initialized():
             raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Server requires first-run setup")
         client_ip = get_client_ip(request)
+        throttle_key = (client_ip, req.username.strip().lower())
+        if len(_recent_failures(throttle_key)) >= LOGIN_MAX_FAILURES:
+            st.audit_db.log(
+                user_id=None,
+                username=req.username.strip(),
+                role="Unknown",
+                module="Auth",
+                action="LOGIN_THROTTLED",
+                record_id=req.username.strip(),
+                old_value=None,
+                new_value=f"{LOGIN_MAX_FAILURES} wrong passwords in {int(LOGIN_WINDOW.total_seconds() // 60)} minutes",
+                client_ip=client_ip,
+            )
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=(
+                    "Too many wrong passwords for this user from this computer. "
+                    f"Wait {int(LOGIN_WINDOW.total_seconds() // 60)} minutes and try again."
+                ),
+            )
         user = st.main_db.get_user_by_username(req.username.strip())
         if not user or not user["is_active"] or not verify_password(req.password, user["password_hash"]):
+            login_failures.setdefault(throttle_key, []).append(datetime.now())
             st.audit_db.log(
                 user_id=user["uid"] if user else None,
                 username=req.username.strip(),
@@ -262,6 +342,8 @@ def create_app(base_dir: Path | None = None, enable_scheduler: bool = True) -> F
                 client_ip=client_ip,
             )
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Wrong Username or Password")
+
+        login_failures.pop(throttle_key, None)
 
         sys_cfg = st.main_db.get_system_config()
         max_users = sys_cfg["max_concurrent_users"] if sys_cfg else st.cfg.max_concurrent_users
@@ -458,4 +540,5 @@ def create_app(base_dir: Path | None = None, enable_scheduler: bool = True) -> F
     app.include_router(build_inventory_router(require_auth))
     app.include_router(build_accounts_router(require_auth))
     app.include_router(build_reports_router(require_auth))
+    app.include_router(build_licence_router(require_auth, require_admin))
     return app

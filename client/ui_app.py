@@ -16,6 +16,7 @@ from tkinter import messagebox, ttk
 from typing import Any, Dict, List, Optional
 
 from client.api_client import ApiError, HmsPharmacyApiClient, ServerUnreachableError
+from client.licence_ui import BANNER_INTERVAL_MS, LicenceDialog, show_trial_notice
 
 
 CREATOR_NAME = "Dr. Sohil Momin"
@@ -598,6 +599,7 @@ class MainShellWindow:
                 )
             if mod_name == "Admin":
                 menu.add_separator()
+                menu.add_command(label="Licence…", command=self._open_licence)
             menubar.add_cascade(label=mod_name, menu=menu)
 
         session_menu = tk.Menu(menubar, tearoff=0)
@@ -622,8 +624,34 @@ class MainShellWindow:
             if acc != "X":
                 self.module_tree.insert("", tk.END, values=(item["module"], item["windowid"], item["label"], acc))
         self.module_tree.pack(fill=tk.BOTH, expand=True)
+        self._start_licence_watch()
 
         self.root.protocol("WM_DELETE_WINDOW", self._exit_app)
+
+    # ------------------------------------------------------------------ licence
+    def _is_admin(self) -> bool:
+        return self.session["user"]["role"] == "System Administrator"
+
+    def _open_licence(self) -> None:
+        dlg = LicenceDialog(self.root, self.api, can_activate=self._is_admin())
+        self.root.wait_window(dlg)
+
+    def _start_licence_watch(self) -> None:
+        """Show the evaluation banner now, and again every ten minutes while it lasts."""
+        try:
+            status = self.api.licence_status()
+        except Exception:  # noqa: BLE001 - a licence read must never stop the app from opening
+            return
+        self._licence_tick(status)
+
+    def _licence_tick(self, status: Optional[Dict[str, Any]] = None) -> None:
+        try:
+            current = status or self.api.licence_status()
+        except Exception:  # noqa: BLE001 - stay quiet and try again on the next tick
+            current = {}
+        if current.get("mode") in ("trial", "expired"):
+            show_trial_notice(self.root, current)
+        self.root.after(BANNER_INTERVAL_MS, self._licence_tick)
 
     def _open_module(self, windowid: str, label: str) -> None:
         if windowid == "admin_users":
