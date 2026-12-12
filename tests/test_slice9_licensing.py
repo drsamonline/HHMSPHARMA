@@ -175,7 +175,7 @@ def test_bad_key_is_rejected_with_a_reason(tmp_path, keypair, machine):
 
 def test_expired_trial_blocks_writes_but_allows_activation(tmp_path, keypair, machine):
     client = _client(tmp_path)
-    token = _bootstrap(client)
+    _bootstrap(client)
 
     # Age the trial past its 30 days.
     path = tmp_path / "licence.json"

@@ -24,7 +24,7 @@ from server.frontdesk_db import FrontDeskDatabase
 from server.frontdesk_routes import build_frontdesk_router
 from server.inventory_db import InventoryDatabase
 from server.inventory_routes import build_inventory_router
-from server.licence_routes import ActivateRequest, build_licence_router
+from server.licence_routes import build_licence_router
 from server.licence_store import LicenceStore
 from server.main_db import MainDatabase
 from server.masters_db import MastersDatabase

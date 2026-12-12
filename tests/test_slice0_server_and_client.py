@@ -174,6 +174,30 @@ def test_client_fails_closed_when_server_unreachable(tmp_path: Path) -> None:
     assert list(tmp_path.glob("*.db")) == []
 
 
+def test_first_run_wizard_form_check_accepts_a_valid_form() -> None:
+    """The wizard validates its own form before sending; a NameError here blocks every setup."""
+    from client.ui_app import setup_form_problem
+
+    assert setup_form_problem(
+        hospital="Rudra Hospital",
+        pharmacy="Rudra Medical",
+        username="sysadmin",
+        pw1="Passw0rd1",
+        pw2="Passw0rd1",
+        fromdate="01/04/2026",
+        todate="31/03/2027",
+    ) == ""
+    assert "dd/MM/yyyy" in setup_form_problem(
+        hospital="Rudra Hospital",
+        pharmacy="Rudra Medical",
+        username="sysadmin",
+        pw1="Passw0rd1",
+        pw2="Passw0rd1",
+        fromdate="2026-04-01",
+        todate="31/03/2027",
+    )
+
+
 def test_gui_client_headless_test_mode() -> None:
     env = dict(os.environ)
     env["GUI_TEST_MODE"] = "1"

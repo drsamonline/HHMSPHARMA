@@ -20,7 +20,7 @@ Requires Python `3.11` and [`uv`](https://docs.astral.sh/uv/):
 # 1. Install locked dependencies
 uv sync --locked
 
-# 2. Run the full test suite (all 14 slices, 57 tests)
+# 2. Run the full test suite (all 14 slices, 58 tests)
 uv run pytest tests -q
 
 # 3. Verify headless client UI smoke check
