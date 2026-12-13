@@ -24,6 +24,11 @@ keeps no database of its own.
 
 [**Landing page**](https://drsamonline.github.io/HHMSPHARMA/) · [**Download**](https://github.com/drsamonline/HHMSPHARMA/releases/latest) · [**Admin manual**](ADMIN_MANUAL.md) · [**Technical docs**](TECH_DOCS.md) · [**Licensing**](LICENSING.md) · [**Changelog**](CHANGELOG.md)
 
+**A sales invoice as a PDF, with no browser:**
+`python3 tools/print_invoice.py invoice.json -o invoice.pdf` — print-kit and typst, A4, every
+figure as stored. See `docs/DECISION-SIBLING.md` for why this repository stays a sibling of
+`HMS` rather than being absorbed into it.
+
 > **Clinical and statutory notice.** HHMSPHARMA is clinical administration,
 > dispensing and accounting software. It does not diagnose, prescribe or replace
 > the judgement of a qualified physician, pharmacist or Chartered Accountant. See

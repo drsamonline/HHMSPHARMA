@@ -1,5 +1,22 @@
 # Changelog (`CHANGELOG.md`)
 
+## `[Unreleased]` — 2026-12-13 (a real PDF, and the sibling decision written down)
+
+### Implemented
+- **A sales invoice as a real PDF, offline.** `server/invoice_md.py` renders the invoice the server already stores — `print_payload` from `GET /api/v1/pharmacy/sales/{booktype}/{voucherno}` — as markdown, and `tools/print_invoice.py` lays it out with [print-kit](https://github.com/drsamonline/Print-kit) and typst. This repository had **no PDF at all**: every print path was the browser, which is right for a Windows clinic and wrong for a bill that has to be archived or re-printed identically years later.
+  - **No number is recomputed.** Every figure on the page is the one in the database, including the server's own `amount_in_words`. A renderer that recalculates a total is a second implementation of the GST rules, and the two disagree in front of a customer.
+  - A4 by default, because that is what `reports_ui.py`'s own HTML print path formats for and it keeps a two-item bill on one page; A5 took two.
+  - `--md` prints the markdown, `--typ` the intermediate, `--check` says whether print-kit and typst are present. Exit 2 for bad input, 3 for a missing binary, with a sentence in both cases.
+
+### Documented
+- **`docs/DECISION-SIBLING.md`** — this repository is a **sibling** of `HMS`, not a fork to absorb and not a repo to archive, with the four axes that decide it (Tkinter desktop client vs browser, raw `sqlite3` with schema-level audit triggers vs SQLAlchemy + 53 Alembic revisions, the pharmacy ledger, and two release pipelines).
+
+### Fixed
+- **Underscores were printing on the bill.** print-kit's emphasis is `*…*`; `_…_` is literal there, so the amount in words came out as `_Rupees … only_` with the underscores on the page. Caught by extracting the text from a rendered PDF rather than by reading the markdown.
+
+### Tests
+- `tests/test_print_invoice_md.py` — 9 tests. The invoice is **created through the API**, so the test checks the renderer against the stored figures rather than against a fixture somebody typed: title and company block, every item line, the stored total, the server's amount in words, a pipe in a customer name not breaking the table, an empty payload raising rather than printing a blank bill, and the PDF case (real render, `%PDF`, one page, no underscore on the page, the item name in the extracted text).
+
 ## `[1.0.0-slice9]` — 2026-12-12 (Slice 9: offline licence keys, machine binding and two security fixes)
 
 ### Implemented
