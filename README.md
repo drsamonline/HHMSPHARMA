@@ -2,7 +2,7 @@
 
 <!-- visual:start -->
 <p align="center">
-  <img src="assets/readme/card.svg" alt="HHMSPHARMA — Combined Offline LAN Hospital Management + Pharmacy Management System" width="100%">
+  <img src="assets/readme/card.svg" alt="HHMSPHARMA: Combined Offline LAN Hospital Management + Pharmacy Management System" width="100%">
 </p>
 <!-- visual:end -->
 
